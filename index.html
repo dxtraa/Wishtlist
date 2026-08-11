@@ -47,6 +47,49 @@
             display: inline-block;
         }
 
+        /* Pilih Barang */
+        .item-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .item-selector select {
+            flex: 1;
+            padding: 10px 16px;
+            border: 2px solid #ffc1cf;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #b13b52;
+            background: white;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3445c'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+        }
+
+        .item-selector .btn-add-item {
+            background: #ffb7c5;
+            border: none;
+            color: #a13048;
+            font-weight: 700;
+            padding: 10px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .btn-add-item:hover {
+            background: #ff9eb5;
+            color: white;
+        }
+
         .card {
             background: white;
             border-radius: 30px;
@@ -67,22 +110,39 @@
             font-size: 24px;
             font-weight: 700;
             color: #a1374f;
+            word-break: break-word;
         }
 
-        .edit-btn {
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn, .delete-btn {
             background: #ffb7c5;
             border: none;
             color: #a13048;
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            font-size: 16px;
+            font-size: 14px;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .edit-btn:hover {
+        .edit-btn:hover, .delete-btn:hover {
             background: #ff9eb5;
             color: white;
+        }
+
+        .delete-btn {
+            background: #ffe0e6;
+        }
+
+        .delete-btn:hover {
+            background: #ffb3b3;
         }
 
         .target-price {
@@ -294,11 +354,20 @@
         <h1>🐷 WishTabung</h1>
         <div class="subtitle">✨ Tabung impian pink-mu</div>
 
+        <!-- Pilih dan tambah barang -->
+        <div class="item-selector">
+            <select id="itemSelect"></select>
+            <button class="btn-add-item" id="addItemBtn">+ Barang</button>
+        </div>
+
         <!-- Kartu Wishlist -->
         <div class="card">
             <div class="item-header">
                 <div class="item-name" id="itemNameText">Tas Impian</div>
-                <button class="edit-btn" id="editBtn" title="Edit wishlist">✏️</button>
+                <div class="btn-group">
+                    <button class="edit-btn" id="editBtn" title="Edit wishlist">✏️</button>
+                    <button class="delete-btn" id="deleteBtn" title="Hapus wishlist">🗑️</button>
+                </div>
             </div>
             <div class="target-price" id="targetPriceDisplay">💰 Rp 2.500.000</div>
 
@@ -340,10 +409,10 @@
         </div>
     </div>
 
-    <!-- Modal Edit -->
+    <!-- Modal Edit / Tambah Barang -->
     <div class="modal" id="editModal">
         <div class="modal-content">
-            <h3>✏️ Edit Wishlist</h3>
+            <h3 id="modalTitle">✏️ Edit Wishlist</h3>
             <input type="text" id="editItemName" placeholder="Nama barang">
             <input type="number" id="editTargetPrice" placeholder="Harga target (Rp)">
             <div class="modal-buttons">
@@ -354,134 +423,181 @@
     </div>
 
     <script>
-        // Pastikan semua elemen sudah siap
         window.addEventListener('DOMContentLoaded', function() {
 
-            // Helper aman untuk localStorage
+            // Helper aman localStorage
             function safeLocalStorage(action, key, value) {
                 try {
                     if (typeof localStorage === 'undefined') return null;
                     if (action === 'get') {
-                        var data = localStorage.getItem(key);
+                        const data = localStorage.getItem(key);
                         return data ? JSON.parse(data) : null;
                     } else if (action === 'set') {
                         localStorage.setItem(key, JSON.stringify(value));
                         return true;
                     }
                 } catch (e) {
-                    // Penyimpanan gagal (kuota penuh, dsb.) – abaikan
                     return null;
                 }
             }
 
-            // Data wishlist
-            var wishlist = {
-                itemName: "Tas Impian",
-                targetPrice: 2500000,
-                currentSaved: 0
-            };
+            // Array wishlist items
+            let wishlistItems = [];
+            let currentItemId = null; // id item yang sedang dipilih
 
-            // Muat data dari localStorage (jika ada)
-            var savedData = safeLocalStorage('get', 'pinkWishlist');
-            if (savedData && typeof savedData.itemName === 'string' && typeof savedData.targetPrice === 'number' && typeof savedData.currentSaved === 'number') {
-                wishlist = savedData;
+            // Muat dari localStorage
+            const savedItems = safeLocalStorage('get', 'pinkWishlistItems');
+            if (Array.isArray(savedItems) && savedItems.length > 0) {
+                wishlistItems = savedItems;
+                // Pastikan setiap item punya id
+                wishlistItems.forEach((item, index) => {
+                    if (!item.id) item.id = Date.now() + index;
+                });
+                currentItemId = wishlistItems[0].id;
+            } else {
+                // Item default
+                const defaultItem = {
+                    id: Date.now(),
+                    itemName: 'Tas Impian',
+                    targetPrice: 2500000,
+                    currentSaved: 0
+                };
+                wishlistItems = [defaultItem];
+                currentItemId = defaultItem.id;
+                safeLocalStorage('set', 'pinkWishlistItems', wishlistItems);
             }
 
-            // Fungsi format rupiah
+            // Fungsi dapatkan item berdasarkan id
+            function getItemById(id) {
+                return wishlistItems.find(item => item.id == id);
+            }
+
+            // Fungsi dapatkan item yang sedang dipilih
+            function getCurrentItem() {
+                return getItemById(currentItemId) || wishlistItems[0];
+            }
+
+            // Format rupiah
             function formatRp(angka) {
                 return 'Rp' + angka.toLocaleString('id-ID');
             }
 
-            // Fungsi update tampilan & simpan
+            // Render dropdown pilih barang
+            function renderItemSelect() {
+                const select = document.getElementById('itemSelect');
+                select.innerHTML = '';
+                wishlistItems.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = item.itemName;
+                    if (item.id == currentItemId) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+            }
+
+            // Simpan semua item ke localStorage
+            function saveItems() {
+                safeLocalStorage('set', 'pinkWishlistItems', wishlistItems);
+            }
+
+            // Update tampilan kartu berdasarkan item terpilih
             function updateTampilan() {
-                document.getElementById('itemNameText').textContent = wishlist.itemName;
-                document.getElementById('targetPriceDisplay').textContent = '💰 ' + formatRp(wishlist.targetPrice);
-                document.getElementById('currentSaved').textContent = formatRp(wishlist.currentSaved);
+                const item = getCurrentItem();
+                if (!item) return;
 
-                var sisa = wishlist.targetPrice - wishlist.currentSaved;
-                if (sisa > 0) {
-                    document.getElementById('remainingDisplay').textContent = 'Kurang ' + formatRp(sisa);
-                } else {
-                    document.getElementById('remainingDisplay').textContent = 'Lunas! 🎉';
-                }
+                document.getElementById('itemNameText').textContent = item.itemName;
+                document.getElementById('targetPriceDisplay').textContent = '💰 ' + formatRp(item.targetPrice);
+                document.getElementById('currentSaved').textContent = formatRp(item.currentSaved);
 
-                // Progress bar
-                var persen = 0;
-                if (wishlist.targetPrice > 0) {
-                    persen = Math.min((wishlist.currentSaved / wishlist.targetPrice) * 100, 100);
+                const sisa = item.targetPrice - item.currentSaved;
+                document.getElementById('remainingDisplay').textContent = sisa > 0 ? 'Kurang ' + formatRp(sisa) : 'Lunas! 🎉';
+
+                let persen = 0;
+                if (item.targetPrice > 0) {
+                    persen = Math.min((item.currentSaved / item.targetPrice) * 100, 100);
                 }
                 document.getElementById('progressFill').style.width = persen + '%';
 
-                // Cek lunas
-                if (wishlist.currentSaved >= wishlist.targetPrice && wishlist.targetPrice > 0) {
+                if (item.currentSaved >= item.targetPrice && item.targetPrice > 0) {
                     document.getElementById('celebrationMsg').classList.add('show');
                 } else {
                     document.getElementById('celebrationMsg').classList.remove('show');
                 }
 
-                // Simpan ke localStorage (aman)
-                safeLocalStorage('set', 'pinkWishlist', wishlist);
+                saveItems();
             }
 
-            // Fungsi tambah tabungan
+            // Fungsi tambah tabungan ke item terpilih
             function tambahTabungan(jumlah) {
                 if (isNaN(jumlah) || jumlah <= 0) {
                     alert('Masukkan nominal yang valid ya! 💖');
                     return;
                 }
-                wishlist.currentSaved += jumlah;
+                const item = getCurrentItem();
+                if (!item) return;
+                item.currentSaved += jumlah;
                 updateTampilan();
                 document.getElementById('amountInput').value = '';
             }
 
-            // Event: Tombol Tambah
-            document.getElementById('addBtn').addEventListener('click', function() {
-                var jumlah = parseInt(document.getElementById('amountInput').value);
-                tambahTabungan(jumlah);
+            // Event listener untuk dropdown pilih barang
+            document.getElementById('itemSelect').addEventListener('change', function() {
+                currentItemId = this.value;
+                updateTampilan();
             });
 
-            // Event: Enter di input
-            document.getElementById('amountInput').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    var jumlah = parseInt(document.getElementById('amountInput').value);
-                    tambahTabungan(jumlah);
-                }
+            // Tombol Tambah Barang (buka modal dengan mode tambah)
+            document.getElementById('addItemBtn').addEventListener('click', function() {
+                document.getElementById('modalTitle').textContent = '✨ Tambah Barang Baru';
+                document.getElementById('editItemName').value = '';
+                document.getElementById('editTargetPrice').value = '';
+                // Tandai mode tambah
+                document.getElementById('editModal').dataset.mode = 'add';
+                document.getElementById('editModal').style.display = 'flex';
             });
 
-            // Event: Tombol cepat
-            var quickBtns = document.querySelectorAll('.quick-btn');
-            for (var i = 0; i < quickBtns.length; i++) {
-                quickBtns[i].addEventListener('click', function() {
-                    var amount = parseInt(this.getAttribute('data-amount'));
-                    tambahTabungan(amount);
-                });
-            }
-
-            // Event: Reset tabungan
-            document.getElementById('resetBtn').addEventListener('click', function() {
-                if (wishlist.currentSaved === 0) return;
-                if (confirm('Yakin reset tabungan ke Rp0?')) {
-                    wishlist.currentSaved = 0;
-                    updateTampilan();
-                }
-            });
-
-            // --- Modal Edit ---
-            var modal = document.getElementById('editModal');
-
+            // Tombol Edit (buka modal dengan mode edit untuk item terpilih)
             document.getElementById('editBtn').addEventListener('click', function() {
-                document.getElementById('editItemName').value = wishlist.itemName;
-                document.getElementById('editTargetPrice').value = wishlist.targetPrice;
-                modal.style.display = 'flex';
+                const item = getCurrentItem();
+                if (!item) return;
+                document.getElementById('modalTitle').textContent = '✏️ Edit Wishlist';
+                document.getElementById('editItemName').value = item.itemName;
+                document.getElementById('editTargetPrice').value = item.targetPrice;
+                document.getElementById('editModal').dataset.mode = 'edit';
+                document.getElementById('editModal').style.display = 'flex';
             });
 
+            // Tombol Hapus
+            document.getElementById('deleteBtn').addEventListener('click', function() {
+                const item = getCurrentItem();
+                if (!item) return;
+                if (wishlistItems.length <= 1) {
+                    alert('Minimal harus ada satu barang, tidak bisa dihapus.');
+                    return;
+                }
+                if (confirm(`Yakin hapus "${item.itemName}" dari wishlist?`)) {
+                    wishlistItems = wishlistItems.filter(i => i.id != item.id);
+                    if (currentItemId == item.id) {
+                        currentItemId = wishlistItems[0].id;
+                    }
+                    renderItemSelect();
+                    updateTampilan();
+                    saveItems();
+                }
+            });
+
+            // Modal: Batal
             document.getElementById('cancelBtn').addEventListener('click', function() {
-                modal.style.display = 'none';
+                document.getElementById('editModal').style.display = 'none';
             });
 
+            // Modal: Simpan (untuk tambah/edit)
             document.getElementById('saveBtn').addEventListener('click', function() {
-                var namaBaru = document.getElementById('editItemName').value.trim();
-                var hargaBaru = parseInt(document.getElementById('editTargetPrice').value);
+                const namaBaru = document.getElementById('editItemName').value.trim();
+                const hargaBaru = parseInt(document.getElementById('editTargetPrice').value);
+                const mode = document.getElementById('editModal').dataset.mode;
 
                 if (namaBaru === '') {
                     alert('Nama wishlist tidak boleh kosong 🌸');
@@ -492,22 +608,72 @@
                     return;
                 }
 
-                wishlist.itemName = namaBaru;
-                wishlist.targetPrice = hargaBaru;
+                if (mode === 'add') {
+                    // Tambah barang baru
+                    const newItem = {
+                        id: Date.now(),
+                        itemName: namaBaru,
+                        targetPrice: hargaBaru,
+                        currentSaved: 0
+                    };
+                    wishlistItems.push(newItem);
+                    currentItemId = newItem.id;
+                } else {
+                    // Edit barang terpilih
+                    const item = getCurrentItem();
+                    if (item) {
+                        item.itemName = namaBaru;
+                        item.targetPrice = hargaBaru;
+                    }
+                }
+
+                renderItemSelect();
                 updateTampilan();
-                modal.style.display = 'none';
+                document.getElementById('editModal').style.display = 'none';
+                saveItems();
             });
 
-            // Tutup modal jika klik di luar area konten
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    modal.style.display = 'none';
+            // Tutup modal klik luar
+            document.getElementById('editModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
                 }
             });
 
-            // Tampilan awal
-            updateTampilan();
+            // Tombol Tambah nominal
+            document.getElementById('addBtn').addEventListener('click', function() {
+                const jumlah = parseInt(document.getElementById('amountInput').value);
+                tambahTabungan(jumlah);
+            });
 
+            document.getElementById('amountInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const jumlah = parseInt(document.getElementById('amountInput').value);
+                    tambahTabungan(jumlah);
+                }
+            });
+
+            // Tombol cepat
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const amount = parseInt(this.getAttribute('data-amount'));
+                    tambahTabungan(amount);
+                });
+            });
+
+            // Tombol reset tabungan (untuk item terpilih)
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                const item = getCurrentItem();
+                if (!item || item.currentSaved === 0) return;
+                if (confirm(`Reset tabungan "${item.itemName}" ke Rp0?`)) {
+                    item.currentSaved = 0;
+                    updateTampilan();
+                }
+            });
+
+            // Inisialisasi tampilan
+            renderItemSelect();
+            updateTampilan();
         });
     </script>
 
