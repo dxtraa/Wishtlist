@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Wishlist Saver | Tabung Impian</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #ffd0d8;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: #fff0f5;
+            border-radius: 40px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 40px rgba(180, 70, 100, 0.3);
+            border: 2px solid #ffb7c5;
+        }
+
+        h1 {
+            color: #b3445c;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #c45b6f;
+            margin-bottom: 25px;
+            font-size: 14px;
+            background: #ffe8f0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(200, 100, 120, 0.2);
+            border: 1px solid #ffd0d8;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #a1374f;
+        }
+
+        .edit-btn {
+            background: #ffb7c5;
+            border: none;
+            color: #a13048;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .edit-btn:hover {
+            background: #ff9eb5;
+            color: white;
+        }
+
+        .target-price {
+            color: #c45b6f;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: #ffe8f0;
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .progress-bar {
+            background: #ffd0d8;
+            height: 24px;
+            border-radius: 30px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #ff7b9c;
+            border-radius: 30px;
+            transition: width 0.4s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #b3445c;
+            font-size: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #ffc1cf;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #b13b52;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #ff7b9c;
+        }
+
+        .btn-add {
+            background: #ff6085;
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-size: 16px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background: #ff5078;
+        }
+
+        .quick-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .quick-btn {
+            background: white;
+            border: 2px solid #ffb7c5;
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #b3445c;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .quick-btn:hover {
+            background: #ffd9e2;
+        }
+
+        .btn-reset {
+            background: #ffe8f0;
+            border: 1px solid #e5989b;
+            color: #b3445c;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-reset:hover {
+            background: #ffb7c5;
+            color: white;
+        }
+
+        .celebration {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #c13256;
+            background: #fff0f3;
+            border-radius: 30px;
+            padding: 12px;
+            display: none;
+        }
+
+        .celebration.show {
+            display: block;
+        }
+
+        .reset-area {
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #b3445c;
+            font-size: 13px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ffd0d8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #fff0f5;
+            border-radius: 30px;
+            padding: 30px;
+            width: 90%;
+            max-width: 380px;
+            border: 2px solid #ffb7c5;
+        }
+
+        .modal-content h3 {
+            color: #b3445c;
+            margin-bottom: 15px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffb7c5;
+            border-radius: 30px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid #b3445c;
+            color: #b3445c;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            background: #ff7b9c;
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🐷 WishTabung</h1>
+        <div class="subtitle">✨ Tabung impian pink-mu</div>
+
+        <!-- Kartu Wishlist -->
+        <div class="card">
+            <div class="item-header">
+                <div class="item-name" id="itemNameText">Tas Impian</div>
+                <button class="edit-btn" id="editBtn" title="Edit wishlist">✏️</button>
+            </div>
+            <div class="target-price" id="targetPriceDisplay">💰 Rp 2.500.000</div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+            <div class="stats">
+                <span>💵 Terkumpul: <strong id="currentSaved">Rp0</strong></span>
+                <span id="remainingDisplay">Kurang Rp2.500.000</span>
+            </div>
+        </div>
+
+        <!-- Input Tabungan -->
+        <div class="input-group">
+            <input type="number" id="amountInput" placeholder="Masukkan nominal (Rp)" min="1000">
+            <button class="btn-add" id="addBtn">+ Tambah</button>
+        </div>
+
+        <!-- Tombol Cepat -->
+        <div class="quick-btns">
+            <button class="quick-btn" data-amount="50000">💰 50rb</button>
+            <button class="quick-btn" data-amount="100000">💵 100rb</button>
+            <button class="quick-btn" data-amount="200000">💶 200rb</button>
+            <button class="quick-btn" data-amount="500000">💷 500rb</button>
+        </div>
+
+        <!-- Reset -->
+        <div class="reset-area">
+            <button class="btn-reset" id="resetBtn">🔄 Reset Tabungan</button>
+        </div>
+
+        <!-- Pesan Tercapai -->
+        <div class="celebration" id="celebrationMsg">
+            🎀👑 Yeay! Wishlist tercapai! 🎉💖
+        </div>
+
+        <div class="footer">
+            💕 tabung sedikit demi sedikit 💕
+        </div>
+    </div>
+
+    <!-- Modal Edit -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3>✏️ Edit Wishlist</h3>
+            <input type="text" id="editItemName" placeholder="Nama barang">
+            <input type="number" id="editTargetPrice" placeholder="Harga target (Rp)">
+            <div class="modal-buttons">
+                <button class="btn-cancel" id="cancelBtn">Batal</button>
+                <button class="btn-save" id="saveBtn">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Pastikan semua elemen sudah siap
+        window.addEventListener('DOMContentLoaded', function() {
+
+            // Helper aman untuk localStorage
+            function safeLocalStorage(action, key, value) {
+                try {
+                    if (typeof localStorage === 'undefined') return null;
+                    if (action === 'get') {
+                        var data = localStorage.getItem(key);
+                        return data ? JSON.parse(data) : null;
+                    } else if (action === 'set') {
+                        localStorage.setItem(key, JSON.stringify(value));
+                        return true;
+                    }
+                } catch (e) {
+                    // Penyimpanan gagal (kuota penuh, dsb.) – abaikan
+                    return null;
+                }
+            }
+
+            // Data wishlist
+            var wishlist = {
+                itemName: "Tas Impian",
+                targetPrice: 2500000,
+                currentSaved: 0
+            };
+
+            // Muat data dari localStorage (jika ada)
+            var savedData = safeLocalStorage('get', 'pinkWishlist');
+            if (savedData && typeof savedData.itemName === 'string' && typeof savedData.targetPrice === 'number' && typeof savedData.currentSaved === 'number') {
+                wishlist = savedData;
+            }
+
+            // Fungsi format rupiah
+            function formatRp(angka) {
+                return 'Rp' + angka.toLocaleString('id-ID');
+            }
+
+            // Fungsi update tampilan & simpan
+            function updateTampilan() {
+                document.getElementById('itemNameText').textContent = wishlist.itemName;
+                document.getElementById('targetPriceDisplay').textContent = '💰 ' + formatRp(wishlist.targetPrice);
+                document.getElementById('currentSaved').textContent = formatRp(wishlist.currentSaved);
+
+                var sisa = wishlist.targetPrice - wishlist.currentSaved;
+                if (sisa > 0) {
+                    document.getElementById('remainingDisplay').textContent = 'Kurang ' + formatRp(sisa);
+                } else {
+                    document.getElementById('remainingDisplay').textContent = 'Lunas! 🎉';
+                }
+
+                // Progress bar
+                var persen = 0;
+                if (wishlist.targetPrice > 0) {
+                    persen = Math.min((wishlist.currentSaved / wishlist.targetPrice) * 100, 100);
+                }
+                document.getElementById('progressFill').style.width = persen + '%';
+
+                // Cek lunas
+                if (wishlist.currentSaved >= wishlist.targetPrice && wishlist.targetPrice > 0) {
+                    document.getElementById('celebrationMsg').classList.add('show');
+                } else {
+                    document.getElementById('celebrationMsg').classList.remove('show');
+                }
+
+                // Simpan ke localStorage (aman)
+                safeLocalStorage('set', 'pinkWishlist', wishlist);
+            }
+
+            // Fungsi tambah tabungan
+            function tambahTabungan(jumlah) {
+                if (isNaN(jumlah) || jumlah <= 0) {
+                    alert('Masukkan nominal yang valid ya! 💖');
+                    return;
+                }
+                wishlist.currentSaved += jumlah;
+                updateTampilan();
+                document.getElementById('amountInput').value = '';
+            }
+
+            // Event: Tombol Tambah
+            document.getElementById('addBtn').addEventListener('click', function() {
+                var jumlah = parseInt(document.getElementById('amountInput').value);
+                tambahTabungan(jumlah);
+            });
+
+            // Event: Enter di input
+            document.getElementById('amountInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    var jumlah = parseInt(document.getElementById('amountInput').value);
+                    tambahTabungan(jumlah);
+                }
+            });
+
+            // Event: Tombol cepat
+            var quickBtns = document.querySelectorAll('.quick-btn');
+            for (var i = 0; i < quickBtns.length; i++) {
+                quickBtns[i].addEventListener('click', function() {
+                    var amount = parseInt(this.getAttribute('data-amount'));
+                    tambahTabungan(amount);
+                });
+            }
+
+            // Event: Reset tabungan
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                if (wishlist.currentSaved === 0) return;
+                if (confirm('Yakin reset tabungan ke Rp0?')) {
+                    wishlist.currentSaved = 0;
+                    updateTampilan();
+                }
+            });
+
+            // --- Modal Edit ---
+            var modal = document.getElementById('editModal');
+
+            document.getElementById('editBtn').addEventListener('click', function() {
+                document.getElementById('editItemName').value = wishlist.itemName;
+                document.getElementById('editTargetPrice').value = wishlist.targetPrice;
+                modal.style.display = 'flex';
+            });
+
+            document.getElementById('cancelBtn').addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                var namaBaru = document.getElementById('editItemName').value.trim();
+                var hargaBaru = parseInt(document.getElementById('editTargetPrice').value);
+
+                if (namaBaru === '') {
+                    alert('Nama wishlist tidak boleh kosong 🌸');
+                    return;
+                }
+                if (isNaN(hargaBaru) || hargaBaru < 1000) {
+                    alert('Harga target minimal Rp1.000 ya!');
+                    return;
+                }
+
+                wishlist.itemName = namaBaru;
+                wishlist.targetPrice = hargaBaru;
+                updateTampilan();
+                modal.style.display = 'none';
+            });
+
+            // Tutup modal jika klik di luar area konten
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+
+            // Tampilan awal
+            updateTampilan();
+
+        });
+    </script>
+
+</body>
+</html>
